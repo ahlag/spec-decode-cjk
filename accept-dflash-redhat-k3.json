@@ -1,0 +1,107 @@
+[
+ {
+  "tag": "dflash-redhat-k3",
+  "lang": "en",
+  "n": 100,
+  "drafts": 3763.0,
+  "mean_accept_len": 2.154663832048897,
+  "draft_accept_rate": 0.385024368630926,
+  "per_pos": [
+   0.628,
+   0.338,
+   0.189
+  ],
+  "han": 0.0,
+  "kana": 0.0,
+  "hangul": 0.0,
+  "ascii": 0.9996613348616683,
+  "simp_vs_trad": [
+   0,
+   0
+  ]
+ },
+ {
+  "tag": "dflash-redhat-k3",
+  "lang": "zh-Hans",
+  "n": 100,
+  "drafts": 4688.0,
+  "mean_accept_len": 1.6117747440273038,
+  "draft_accept_rate": 0.20392491467576793,
+  "per_pos": [
+   0.37,
+   0.154,
+   0.089
+  ],
+  "han": 0.9040280495759948,
+  "kana": 0.0,
+  "hangul": 0.0,
+  "ascii": 0.022667971298108283,
+  "simp_vs_trad": [
+   863,
+   0
+  ]
+ },
+ {
+  "tag": "dflash-redhat-k3",
+  "lang": "zh-Hant",
+  "n": 100,
+  "drafts": 5034.0,
+  "mean_accept_len": 1.3853794199443783,
+  "draft_accept_rate": 0.12847682119205298,
+  "per_pos": [
+   0.273,
+   0.081,
+   0.032
+  ],
+  "han": 0.9219469414602061,
+  "kana": 0.0,
+  "hangul": 0.0,
+  "ascii": 0.011291383468537601,
+  "simp_vs_trad": [
+   0,
+   767
+  ]
+ },
+ {
+  "tag": "dflash-redhat-k3",
+  "lang": "ja",
+  "n": 100,
+  "drafts": 3366.0,
+  "mean_accept_len": 1.4774212715389186,
+  "draft_accept_rate": 0.1591404238463062,
+  "per_pos": [
+   0.352,
+   0.099,
+   0.027
+  ],
+  "han": 0.39456644144144143,
+  "kana": 0.5263231981981982,
+  "hangul": 0.0,
+  "ascii": 0.020551801801801804,
+  "simp_vs_trad": [
+   59,
+   24
+  ]
+ },
+ {
+  "tag": "dflash-redhat-k3",
+  "lang": "ko",
+  "n": 100,
+  "drafts": 6801.0,
+  "mean_accept_len": 1.323628878106161,
+  "draft_accept_rate": 0.10795566019226996,
+  "per_pos": [
+   0.248,
+   0.06,
+   0.015
+  ],
+  "han": 0.00019402405898331392,
+  "kana": 0.0,
+  "hangul": 0.9473224679860303,
+  "ascii": 0.052483507954986415,
+  "simp_vs_trad": [
+   0,
+   0
+  ]
+ }
+]
