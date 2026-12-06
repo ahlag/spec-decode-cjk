@@ -11,12 +11,14 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).parent
 BASE = os.environ.get("BASE", "http://127.0.0.1:8000")
+CONC = int(os.environ.get("CONC", "4"))  # client threads
 LANGS = {  # label -> (FLORES code, instruction written in that language)
     "en": ("eng_Latn", "Write a short paragraph that continues the following text."),
     "zh-Hans": ("zho_Hans", "请续写下面这段文字，写一小段。"),
@@ -40,12 +42,13 @@ def counters() -> dict[str, float]:
     return out
 
 
-def ask(prompt: str) -> str:
+def ask(prompt: str) -> tuple[str, int]:
     body = {"model": "bench", "messages": [{"role": "user", "content": prompt}],
             "max_tokens": 128, "temperature": 0, "chat_template_kwargs": {"enable_thinking": False}}
     req = urllib.request.Request(f"{BASE}/v1/chat/completions", json.dumps(body).encode(),
                                  {"Content-Type": "application/json"})
-    return json.load(urllib.request.urlopen(req, timeout=600))["choices"][0]["message"]["content"] or ""
+    r = json.load(urllib.request.urlopen(req, timeout=600))
+    return r["choices"][0]["message"]["content"] or "", r["usage"]["completion_tokens"]
 
 
 def share(text: str, lo: int, hi: int) -> float:
@@ -58,22 +61,27 @@ def main(tag: str, n: int) -> None:
     for lang, (code, instr) in LANGS.items():
         sents = (HERE / f"data/flores/flores200_dataset/devtest/{code}.devtest").read_text("utf-8").splitlines()[:n]
         before = counters()
-        with ThreadPoolExecutor(4) as ex:
-            outs = list(ex.map(ask, [f"{instr}\n\n{s}" for s in sents]))
+        t0 = time.time()
+        with ThreadPoolExecutor(CONC) as ex:
+            res = list(ex.map(ask, [f"{instr}\n\n{s}" for s in sents]))
+        secs = time.time() - t0
+        outs, ntok = [r[0] for r in res], sum(r[1] for r in res)
         d = {k: v - before.get(k, 0.0) for k, v in counters().items()}
         text = "".join(outs)
-        pos = [d[k] / d["num_drafts"] for k in sorted(d) if k.startswith("num_accepted_tokens_per_pos[")]
+        drafts = d.get("num_drafts") or float("nan")  # no counters when speculation is off
+        pos = [d[k] / drafts for k in sorted(d) if k.startswith("num_accepted_tokens_per_pos[")]
         row = {
-            "tag": tag, "lang": lang, "n": len(outs), "drafts": d["num_drafts"],
-            "mean_accept_len": 1 + d["num_accepted_tokens"] / d["num_drafts"],
-            "draft_accept_rate": d["num_accepted_tokens"] / d["num_draft_tokens"],
+            "tag": tag, "lang": lang, "n": len(outs), "conc": CONC, "drafts": d.get("num_drafts", 0),
+            "tok_per_s": ntok / secs,
+            "mean_accept_len": 1 + d.get("num_accepted_tokens", 0) / drafts,
+            "draft_accept_rate": d.get("num_accepted_tokens", 0) / (d.get("num_draft_tokens") or float("nan")),
             "per_pos": [round(p, 3) for p in pos],
             "han": share(text, 0x4E00, 0x9FFF), "kana": share(text, 0x3040, 0x30FF),
             "hangul": share(text, 0xAC00, 0xD7AF), "ascii": share(text, 0x21, 0x7E),
             "simp_vs_trad": [sum(c in SIMP for c in text), sum(c in TRAD for c in text)],
         }
         rows.append(row)
-        print(f"{lang:8} accept_len {row['mean_accept_len']:.2f}  rate {row['draft_accept_rate']:.1%}  "
+        print(f"{lang:8} {row['tok_per_s']:7.1f} tok/s  accept_len {row['mean_accept_len']:.2f}  rate {row['draft_accept_rate']:.1%}  "
               f"per-pos {row['per_pos']}  han {row['han']:.0%} kana {row['kana']:.0%} "
               f"hangul {row['hangul']:.0%} ascii {row['ascii']:.0%}  S/T {row['simp_vs_trad']}", flush=True)
         (HERE / f"outputs-{tag}-{lang}.jsonl").write_text(

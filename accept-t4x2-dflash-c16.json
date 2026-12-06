@@ -1,0 +1,117 @@
+[
+ {
+  "tag": "t4x2-dflash-c16",
+  "lang": "en",
+  "n": 100,
+  "conc": 16,
+  "drafts": 8682.0,
+  "tok_per_s": 188.93900101710247,
+  "mean_accept_len": 1.0,
+  "draft_accept_rate": 0.0,
+  "per_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "han": 0.0,
+  "kana": 0.0,
+  "hangul": 0.0,
+  "ascii": 0.9997344278126509,
+  "simp_vs_trad": [
+   0,
+   0
+  ]
+ },
+ {
+  "tag": "t4x2-dflash-c16",
+  "lang": "zh-Hans",
+  "n": 100,
+  "conc": 16,
+  "drafts": 7722.0,
+  "tok_per_s": 180.89304333188377,
+  "mean_accept_len": 1.0,
+  "draft_accept_rate": 0.0,
+  "per_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "han": 0.9100603779502862,
+  "kana": 0.0,
+  "hangul": 0.0,
+  "ascii": 0.017329255861365953,
+  "simp_vs_trad": [
+   890,
+   0
+  ]
+ },
+ {
+  "tag": "t4x2-dflash-c16",
+  "lang": "zh-Hant",
+  "n": 100,
+  "conc": 16,
+  "drafts": 6997.0,
+  "tok_per_s": 171.91028099751037,
+  "mean_accept_len": 1.0,
+  "draft_accept_rate": 0.0,
+  "per_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "han": 0.9191886321726869,
+  "kana": 0.00021694326933506888,
+  "hangul": 0.0,
+  "ascii": 0.011931879813428789,
+  "simp_vs_trad": [
+   0,
+   751
+  ]
+ },
+ {
+  "tag": "t4x2-dflash-c16",
+  "lang": "ja",
+  "n": 100,
+  "conc": 16,
+  "drafts": 5872.0,
+  "tok_per_s": 175.89894083605267,
+  "mean_accept_len": 1.0,
+  "draft_accept_rate": 0.0,
+  "per_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "han": 0.4043008197695141,
+  "kana": 0.5285731258167994,
+  "hangul": 0.0,
+  "ascii": 0.009266959724367353,
+  "simp_vs_trad": [
+   77,
+   20
+  ]
+ },
+ {
+  "tag": "t4x2-dflash-c16",
+  "lang": "ko",
+  "n": 100,
+  "conc": 16,
+  "drafts": 9379.0,
+  "tok_per_s": 177.24438173538763,
+  "mean_accept_len": 1.0,
+  "draft_accept_rate": 0.0,
+  "per_pos": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "han": 0.0005484962062345736,
+  "kana": 0.0,
+  "hangul": 0.9463387878233842,
+  "ascii": 0.053112715970381204,
+  "simp_vs_trad": [
+   2,
+   0
+  ]
+ }
+]

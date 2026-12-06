@@ -1,0 +1,97 @@
+[
+ {
+  "tag": "t4x2-none-c1",
+  "lang": "en",
+  "n": 20,
+  "conc": 1,
+  "drafts": 0,
+  "tok_per_s": 25.4940011024312,
+  "mean_accept_len": NaN,
+  "draft_accept_rate": NaN,
+  "per_pos": [],
+  "han": 0.0,
+  "kana": 0.0,
+  "hangul": 0.0,
+  "ascii": 0.9993980979896473,
+  "simp_vs_trad": [
+   0,
+   0
+  ]
+ },
+ {
+  "tag": "t4x2-none-c1",
+  "lang": "zh-Hans",
+  "n": 20,
+  "conc": 1,
+  "drafts": 0,
+  "tok_per_s": 20.823020984409357,
+  "mean_accept_len": NaN,
+  "draft_accept_rate": NaN,
+  "per_pos": [],
+  "han": 0.8979118329466357,
+  "kana": 0.0,
+  "hangul": 0.0,
+  "ascii": 0.025908739365815933,
+  "simp_vs_trad": [
+   174,
+   0
+  ]
+ },
+ {
+  "tag": "t4x2-none-c1",
+  "lang": "zh-Hant",
+  "n": 20,
+  "conc": 1,
+  "drafts": 0,
+  "tok_per_s": 20.97400170040687,
+  "mean_accept_len": NaN,
+  "draft_accept_rate": NaN,
+  "per_pos": [],
+  "han": 0.9118895966029724,
+  "kana": 0.0,
+  "hangul": 0.0,
+  "ascii": 0.020169851380042462,
+  "simp_vs_trad": [
+   0,
+   158
+  ]
+ },
+ {
+  "tag": "t4x2-none-c1",
+  "lang": "ja",
+  "n": 20,
+  "conc": 1,
+  "drafts": 0,
+  "tok_per_s": 20.942244221645147,
+  "mean_accept_len": NaN,
+  "draft_accept_rate": NaN,
+  "per_pos": [],
+  "han": 0.39812775330396477,
+  "kana": 0.5242290748898678,
+  "hangul": 0.0,
+  "ascii": 0.0236784140969163,
+  "simp_vs_trad": [
+   18,
+   7
+  ]
+ },
+ {
+  "tag": "t4x2-none-c1",
+  "lang": "ko",
+  "n": 20,
+  "conc": 1,
+  "drafts": 0,
+  "tok_per_s": 21.285124233627847,
+  "mean_accept_len": NaN,
+  "draft_accept_rate": NaN,
+  "per_pos": [],
+  "han": 0.001771479185119575,
+  "kana": 0.0,
+  "hangul": 0.9317980513728964,
+  "ascii": 0.06643046944198405,
+  "simp_vs_trad": [
+   2,
+   0
+  ]
+ }
+]

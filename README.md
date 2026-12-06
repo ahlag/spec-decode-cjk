@@ -73,6 +73,34 @@ Results (`accept-dflash-redhat-k3.json`):
 | zh (Traditional) | 1.39 | 27% / 8% / 3% |
 | ko | 1.32 | 25% / 6% / 2% |
 
+## 3. EAGLE-3 on CUDA: acceptance and throughput by language
+
+vLLM 0.34.0, `Qwen/Qwen3-8B` in FP16 (`--dtype half`), tensor-parallel over
+2x T4 (Kaggle), `RedHatAI/Qwen3-8B-speculator.eagle3`, K=3, same prompts as
+section 2. `kaggle/full_run.py` starts one server per configuration and runs
+`accept.py` at 1 client (20 prompts per language) and 16 clients (100 prompts
+per language). Throughput is output tokens per second relative to the same
+server with speculation off. Results: `accept-t4x2-*.json`.
+
+| output language | mean acceptance length | 1 client | 16 clients |
+|---|---|---|---|
+| en | 2.28 | 1.94x | 1.38x |
+| zh (Simplified) | 1.17 | 1.23x | 0.78x |
+| zh (Traditional) | 1.17 | 1.22x | 0.79x |
+| ja | 1.11 | 1.14x | 0.72x |
+| ko | 1.17 | 1.21x | 0.77x |
+
+The same run with `RedHatAI/Qwen3-8B-speculator.dflash` accepted no draft
+tokens in any language, English included (`accept-t4x2-dflash-*.json`). The
+cause is not isolated (FP16 cast, tensor parallelism or loading), so those
+files show a broken setup, not DFlash acceptance.
+
+To rerun on Kaggle (private notebook, GPU T4 x2):
+
+```bash
+KAGGLE_USER=<your username> sh kaggle/push.sh
+```
+
 ## Limits
 
 - Coverage uses reference text as a stand-in for model output, so the ceiling
@@ -80,3 +108,5 @@ Results (`accept-dflash-redhat-k3.json`):
 - FLORES is news-style text; other workloads may differ.
 - The acceptance run is one target, one draft, a 4-bit MLX target and 100
   prompts per language. It measures acceptance only, not throughput.
+- The CUDA run is a single run on 2x T4 with tensor parallelism and FP16;
+  absolute throughput will differ on one larger card.
