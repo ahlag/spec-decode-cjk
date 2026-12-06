@@ -32,6 +32,7 @@ HEADS = ["RedHatAI/Qwen3-8B-speculator.eagle3", "SwitchXDDD/multilingual-eagle3-
 LANGS = {  # label -> FLORES-200 code; hi/ta are controls against vllm#71515
     "en": "eng_Latn", "zh-Hans": "zho_Hans", "zh-Hant": "zho_Hant", "yue-Hant": "yue_Hant",
     "ja": "jpn_Jpan", "ko": "kor_Hang", "hi": "hin_Deva", "ta": "tam_Taml",
+    "th": "tha_Thai", "ar": "arb_Arab", "he": "heb_Hebr", "ru": "rus_Cyrl",
 }
 DTYPES = {"I64": "<i8", "I32": "<i4", "BOOL": "?", "U8": "u1", "I8": "i1", "I16": "<i2"}
 
