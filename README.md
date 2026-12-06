@@ -73,16 +73,39 @@ Results (`accept-dflash-redhat-k3.json`):
 | zh (Traditional) | 1.39 | 27% / 8% / 3% |
 | ko | 1.32 | 25% / 6% / 2% |
 
-## 3. EAGLE-3 on CUDA: acceptance and throughput by language
+## 3. Throughput and acceptance on CUDA, by language
 
-vLLM 0.34.0, `Qwen/Qwen3-8B` in FP16 (`--dtype half`), tensor-parallel over
-2x T4 (Kaggle), `RedHatAI/Qwen3-8B-speculator.eagle3`, K=3, same prompts as
-section 2. `kaggle/full_run.py` starts one server per configuration and runs
-`accept.py` at 1 client (20 prompts per language) and 16 clients (100 prompts
-per language). Throughput is output tokens per second relative to the same
-server with speculation off. Results: `accept-t4x2-*.json`.
+vLLM 0.34.0, `Qwen/Qwen3-8B`, K=3, same prompts as section 2.
+`kaggle/full_run.py` starts one server per configuration (no speculation,
+`RedHatAI/Qwen3-8B-speculator.eagle3`, `RedHatAI/Qwen3-8B-speculator.dflash`)
+and runs `accept.py` at 1 client (20 prompts per language) and 16 clients
+(100 prompts per language). Speedup is output tokens per second relative to
+the same server with speculation off. Acceptance is from the 16-client pass.
 
-| output language | mean acceptance length | 1 client | 16 clients |
+### One L4, BF16 (`accept-l4-*.json`)
+
+| output language | EAGLE-3 accept | 1 client | 16 clients | DFlash accept | 1 client | 16 clients |
+|---|---|---|---|---|---|---|
+| en | 2.28 | 1.86x | 1.67x | 2.19 | 1.73x | 1.50x |
+| zh (Simplified) | 1.17 | 0.96x | 0.92x | 1.59 | 1.20x | 1.14x |
+| zh (Traditional) | 1.16 | 0.96x | 0.88x | 1.42 | 1.10x | 1.05x |
+| ja | 1.11 | 0.90x | 0.84x | 1.52 | 1.15x | 1.07x |
+| ko | 1.16 | 0.97x | 0.88x | 1.37 | 1.09x | 0.97x |
+
+`accept-l4-dflash-zlab-c16.json` is `z-lab/Qwen3-8B-DFlash-b16` on 20 prompts
+per language (en 2.03, zh-Hans 1.55, zh-Hant 1.36, ja 1.35, ko 1.19).
+
+```bash
+git clone https://github.com/ahlag/spec-decode-cjk && cd spec-decode-cjk
+TP=1 DTYPE=bfloat16 TAG=l4 RUN_DIR=/content/run python kaggle/full_run.py
+```
+
+This ran in a Colab notebook; the `accept-l4-*.json` files were copied from
+its printed output.
+
+### 2x T4, FP16, tensor-parallel 2 (`accept-t4x2-*.json`)
+
+| output language | EAGLE-3 accept | 1 client | 16 clients |
 |---|---|---|---|
 | en | 2.28 | 1.94x | 1.38x |
 | zh (Simplified) | 1.17 | 1.23x | 0.78x |
@@ -90,12 +113,10 @@ server with speculation off. Results: `accept-t4x2-*.json`.
 | ja | 1.11 | 1.14x | 0.72x |
 | ko | 1.17 | 1.21x | 0.77x |
 
-The same run with `RedHatAI/Qwen3-8B-speculator.dflash` accepted no draft
-tokens in any language, English included (`accept-t4x2-dflash-*.json`). The
-cause is not isolated (FP16 cast, tensor parallelism or loading), so those
-files show a broken setup, not DFlash acceptance.
-
-To rerun on Kaggle (private notebook, GPU T4 x2):
+In this setup the DFlash draft accepted no draft tokens in any language,
+English included (`accept-t4x2-dflash-*.json`), although the same checkpoint
+works on one L4 in BF16. The cause (FP16 cast or tensor parallelism) is not
+isolated, so those files show a broken setup, not DFlash acceptance.
 
 ```bash
 KAGGLE_USER=<your username> sh kaggle/push.sh
@@ -108,5 +129,4 @@ KAGGLE_USER=<your username> sh kaggle/push.sh
 - FLORES is news-style text; other workloads may differ.
 - The acceptance run is one target, one draft, a 4-bit MLX target and 100
   prompts per language. It measures acceptance only, not throughput.
-- The CUDA run is a single run on 2x T4 with tensor parallelism and FP16;
-  absolute throughput will differ on one larger card.
+- Each CUDA table is a single run, with 20 prompts per language at 1 client.
