@@ -22,11 +22,17 @@ ENV = {**os.environ, "HF_HOME": "/tmp/hf"}
 MODE = "@MODE@"
 MODE = os.environ.get("MODE", "full") if MODE.startswith("@") else MODE  # full: the comparison. diag: why did DFlash accept nothing in the full run?
 REDHAT_DFLASH = {"method": "dflash", "model": "RedHatAI/Qwen3-8B-speculator.dflash", "num_speculative_tokens": 3}
+EAGLE3 = {"method": "eagle3", "model": "RedHatAI/Qwen3-8B-speculator.eagle3", "num_speculative_tokens": 3}
 CONFIGS = {  # name -> (speculative config, --dtype)
     "none": (None, DTYPE),
-    "eagle3": ({"method": "eagle3", "model": "RedHatAI/Qwen3-8B-speculator.eagle3", "num_speculative_tokens": 3}, DTYPE),
+    "eagle3": (EAGLE3, DTYPE),
     "dflash": (REDHAT_DFLASH, DTYPE),
-} if MODE == "full" else {
+} if MODE == "full" else {  # heads: samstealth's two multilingual EAGLE-3 heads (vllm#71515), same data, A = RedHat vocab, B = per-language vocab
+    "none": (None, DTYPE),
+    "eagle3": (EAGLE3, DTYPE),
+    "headA": ({**EAGLE3, "model": "samal92/Qwen3-8B-eagle3-multilingual-redhat-vocab"}, DTYPE),
+    "headB": ({**EAGLE3, "model": "samal92/Qwen3-8B-eagle3-multilingual-language-vocab"}, DTYPE),
+} if MODE == "heads" else {
     "dflash-bf16": (REDHAT_DFLASH, "bfloat16"),  # rules the FP16 cast in or out
     "dflash-zlab": ({**REDHAT_DFLASH, "model": "z-lab/Qwen3-8B-DFlash-b16"}, DTYPE),  # rules the checkpoint format in or out
 }
@@ -73,8 +79,8 @@ for name, (spec, dtype) in CONFIGS.items():
     if ok:
         py = f"cd {RUN} && {VENV}/bin/python accept.py"
         rc = [sh(f"{py} warmup-{name} 8", check=False, CONC="16"),  # triggers the JIT compiles
-              *([sh(f"{py} {TAG}-{name}-c1 20", check=False, CONC="1")] if MODE == "full" else []),
-              sh(f"{py} {TAG}-{name}-c16 {100 if MODE == 'full' else 20}", check=False, CONC="16")]
+              *([sh(f"{py} {TAG}-{name}-c1 20", check=False, CONC="1")] if MODE != "diag" else []),
+              sh(f"{py} {TAG}-{name}-c16 {20 if MODE == 'diag' else 100}", check=False, CONC="16")]
         status[name] = "ok" if not any(rc) else f"accept.py exit codes {rc}"
     else:
         status[name] = "server failed"

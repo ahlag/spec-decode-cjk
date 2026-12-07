@@ -25,7 +25,11 @@ LANGS = {  # label -> (FLORES code, instruction written in that language)
     "zh-Hant": ("zho_Hant", "請續寫下面這段文字，寫一小段。"),
     "ja": ("jpn_Jpan", "次の文章の続きを短い段落で書いてください。"),
     "ko": ("kor_Hang", "다음 글에 이어지는 짧은 단락을 써 주세요."),
+    "hi": ("hin_Deva", "नीचे दिए गए पाठ को आगे बढ़ाते हुए एक छोटा अनुच्छेद लिखिए।"),
+    "th": ("tha_Thai", "เขียนย่อหน้าสั้น ๆ ที่ต่อจากข้อความต่อไปนี้"),
 }
+if os.environ.get("LANGS"):  # e.g. LANGS=en,ja; default is every language above
+    LANGS = {k: LANGS[k] for k in os.environ["LANGS"].split(",")}
 # Rough output-language checks: share of characters per script, and Simplified vs
 # Traditional by a few high-frequency characters that differ between the two.
 SIMP, TRAD = set("为会与国这对们说时个来学发经开关样还过"), set("為會與國這對們說時個來學發經開關樣還過")
@@ -78,6 +82,7 @@ def main(tag: str, n: int) -> None:
             "per_pos": [round(p, 3) for p in pos],
             "han": share(text, 0x4E00, 0x9FFF), "kana": share(text, 0x3040, 0x30FF),
             "hangul": share(text, 0xAC00, 0xD7AF), "ascii": share(text, 0x21, 0x7E),
+            "deva": share(text, 0x0900, 0x097F), "thai": share(text, 0x0E00, 0x0E7F),
             "simp_vs_trad": [sum(c in SIMP for c in text), sum(c in TRAD for c in text)],
         }
         rows.append(row)
