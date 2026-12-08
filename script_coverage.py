@@ -31,18 +31,19 @@ def t2d(repo: str) -> np.ndarray:
     return np.frombuffer(rd(8 + n + a, 8 + n + b - 1), dtype=np.uint8 if m["dtype"] in ("BOOL", "U8") else np.int64).astype(bool)
 
 
-tok = AutoTokenizer.from_pretrained("Qwen/Qwen3-8B")
-heads = {k: t2d(v) for k, v in HEADS.items()}
-lines = {lang: (D / f"{code}.devtest").read_text("utf-8").splitlines() for lang, code in LANGS}
-ids = {lang: [i for x in s for i in tok(x)["input_ids"]] for lang, s in lines.items()}
-en = len(ids["en"]) / len(lines["en"])
-print(f"{'lang':8} {'tok/sent':>8} {'vs en':>6} {'multi-tok chars':>15} " + " ".join(f"{'in ' + k:>9}" for k in heads))
-for lang, s in lines.items():
-    per = len(ids[lang]) / len(s)
-    chars = [c for x in s for c in x if ord(c) > 0x2E80]
-    multi = sum(len(tok(c)["input_ids"]) > 1 for c in chars) / max(1, len(chars))
-    cov = [np.mean([v[i] for i in ids[lang]]) for v in heads.values()]
-    print(f"{lang:8} {per:8.1f} {per / en:5.2f}x {multi:15.1%} " + " ".join(f"{c:9.1%}" for c in cov))
-only = [i for i in ids["zh-Hant"] if i not in set(ids["zh-Hans"])]
-print(f"zh-Hant tokens never seen in zh-Hans text: {len(only) / len(ids['zh-Hant']):.1%}; "
-      + ", ".join(f"covered by {k} {np.mean([v[i] for i in only]):.1%}" for k, v in heads.items()))
+if __name__ == "__main__":
+    tok = AutoTokenizer.from_pretrained("Qwen/Qwen3-8B")
+    heads = {k: t2d(v) for k, v in HEADS.items()}
+    lines = {lang: (D / f"{code}.devtest").read_text("utf-8").splitlines() for lang, code in LANGS}
+    ids = {lang: [i for x in s for i in tok(x)["input_ids"]] for lang, s in lines.items()}
+    en = len(ids["en"]) / len(lines["en"])
+    print(f"{'lang':8} {'tok/sent':>8} {'vs en':>6} {'multi-tok chars':>15} " + " ".join(f"{'in ' + k:>9}" for k in heads))
+    for lang, s in lines.items():
+        per = len(ids[lang]) / len(s)
+        chars = [c for x in s for c in x if ord(c) > 0x2E80]
+        multi = sum(len(tok(c)["input_ids"]) > 1 for c in chars) / max(1, len(chars))
+        cov = [np.mean([v[i] for i in ids[lang]]) for v in heads.values()]
+        print(f"{lang:8} {per:8.1f} {per / en:5.2f}x {multi:15.1%} " + " ".join(f"{c:9.1%}" for c in cov))
+    only = [i for i in ids["zh-Hant"] if i not in set(ids["zh-Hans"])]
+    print(f"zh-Hant tokens never seen in zh-Hans text: {len(only) / len(ids['zh-Hant']):.1%}; "
+          + ", ".join(f"covered by {k} {np.mean([v[i] for i in only]):.1%}" for k, v in heads.items()))
