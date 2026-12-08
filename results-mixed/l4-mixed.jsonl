@@ -1,0 +1,6 @@
+{"mode": "none", "kind": "short", "secs": 136.4, "tok_per_s": 240.3, "drafts": 0, "accept_len": null, "en_req_tok_per_s": 15.03, "ja_req_tok_per_s": 15.03}
+{"mode": "none", "kind": "long", "secs": 189.8, "tok_per_s": 172.6, "drafts": 0, "accept_len": null, "en_req_tok_per_s": 10.82, "ja_req_tok_per_s": 10.83}
+{"mode": "spec-all", "kind": "short", "secs": 114.5, "tok_per_s": 286.1, "drafts": 19600.0, "accept_len": 1.671, "en_req_tok_per_s": 34.46, "ja_req_tok_per_s": 13.63}
+{"mode": "spec-ja-off", "kind": "short", "secs": 126.3, "tok_per_s": 259.5, "drafts": 5501.0, "accept_len": 2.983, "en_req_tok_per_s": 34.81, "ja_req_tok_per_s": 11.99}
+{"mode": "spec-all", "kind": "long", "secs": 313.4, "tok_per_s": 104.6, "drafts": 20714.0, "accept_len": 1.579, "en_req_tok_per_s": 9.01, "ja_req_tok_per_s": 6.02}
+{"mode": "spec-ja-off", "kind": "long", "secs": 314.4, "tok_per_s": 104.2, "drafts": 5972.0, "accept_len": 2.742, "en_req_tok_per_s": 9.46, "ja_req_tok_per_s": 5.85}
