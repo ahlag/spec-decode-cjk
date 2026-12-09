@@ -1,0 +1,15 @@
+zh-Hant LR=3e-4 arm, Colab L4, run 2026-12-09 14:53-15:46 JST (notebook Untitled4; data = HF lik93/Qwen3-8B-eagle3-multilingual-zh-hant data/{prompts,regen}.jsonl)
+Same script kaggle/zh_hant_run.py (LR=3e-4), speculators 6dca1b35, vLLM 0.34.0, FlashInfer sampler off. none/headB/swap re-benched on this runtime.
+
+SUMMARY speedup vs none (accept_len)
+zh-Hant   headB 0.95x (1.23)  swap 0.95x (1.23)  ft-lr3e-4 1.21x (1.58)
+zh-Hans   headB 1.08x (1.40)  swap 1.08x (1.40)  ft-lr3e-4 1.09x (1.41)
+ja        headB 1.35x (1.86)  swap 1.35x (1.86)  ft-lr3e-4 1.24x (1.71)
+ko        headB 1.34x (1.87)  swap 1.35x (1.87)  ft-lr3e-4 1.23x (1.70)
+en        headB 1.19x (1.57)  swap 1.18x (1.57)  ft-lr3e-4 1.13x (1.49)
+
+RESULTS (compact: lang, tok_per_s, mean_accept_len, per_pos, simp_vs_trad)
+{"none":[["zh-Hant",202,null,[],[0,747]],["zh-Hans",213.7,null,[],[902,0]],["ja",211.7,null,[],[70,17]],["ko",216.3,null,[],[0,0]],["en",222.8,null,[],[0,0]]],"headB":[["zh-Hant",192.4,1.233,[0.177,0.036,0.019],[0,739]],["zh-Hans",231.3,1.4048,[0.295,0.078,0.032],[899,0]],["ja",285.1,1.8568,[0.511,0.24,0.106],[77,18]],["ko",289.7,1.8706,[0.521,0.243,0.106],[2,0]],["en",264.5,1.5746,[0.397,0.127,0.05],[0,0]]],"swap":[["zh-Hant",192.7,1.2322,[0.178,0.036,0.018],[0,743]],["zh-Hans",230.3,1.3974,[0.288,0.078,0.031],[901,0]],["ja",285.3,1.8566,[0.511,0.241,0.104],[74,14]],["ko",292.6,1.8721,[0.523,0.245,0.104],[2,0]],["en",262.3,1.5669,[0.392,0.126,0.049],[0,0]]],"ft-lr3e-4":[["zh-Hant",243.7,1.584,[0.39,0.139,0.055],[0,755]],["zh-Hans",232.5,1.4107,[0.302,0.077,0.032],[891,0]],["ja",263.4,1.7085,[0.461,0.176,0.072],[74,17]],["ko",266.3,1.698,[0.454,0.177,0.067],[2,0]],["en",252.5,1.4931,[0.356,0.101,0.037],[0,0]]]}
+
+training ft-lr3e-4: val loss per epoch 5.519 / 5.195 / 5.162; final full_acc_0/1/2 0.627 / 0.393 / 0.250
+Checkpoint NOT kept (runtime deleted).
