@@ -1,0 +1,497 @@
+{
+ "setup": "Colab L4 (23034 MiB), vLLM 0.34.0, speculators 6dca1b3, Qwen3-8B BF16, K=3, 16 clients, 100 FLORES devtest prompts per language, temperature 0, max_tokens 128, VLLM_USE_FLASHINFER_SAMPLER=0, 2026-12-09",
+ "arms": {
+  "none": "no draft",
+  "headB": "samal92/Qwen3-8B-eagle3-multilingual-language-vocab as published",
+  "swap": "head B + zh-hant/{d2t,t2d}.npy (1000 tokens swapped) + lm_head reloaded, no training",
+  "ft": "swap + 3 epochs, lr 1e-5 cosine, 1916 regenerated answers (1.13M tokens; 1416 zh-Hant + 50 x 10 replay languages)",
+  "ft-lr1e-4": "swap + 3 epochs, lr 1e-4 cosine, same data",
+  "ft-noswap-lr1e-4": "control: head B's own vocabulary (no swap) + the same 3 epochs at lr 1e-4 on the same data"
+ },
+ "training_ft": {
+  "steps_per_epoch": 273,
+  "val_loss_epoch": [
+   9.366,
+   9.318,
+   9.316
+  ],
+  "val_full_acc_0": [
+   0.499,
+   0.499,
+   0.499
+  ],
+  "weights_mean_abs_change_vs_swap": "1e-6 to 1e-5 (weights ~0.015)",
+  "val_full_acc_1": [
+   0.294,
+   0.295,
+   0.295
+  ]
+ },
+ "init_note": "lm_head rows not matching the verifier under the new mapping before the reload: 31724 / 32000 (speculators#1502)",
+ "regen": {
+  "rows": 2000,
+  "zh_hant_dropped_as_simplified": 84,
+  "kept_tokens": 1130971
+ },
+ "results": {
+  "none": [
+   {
+    "lang": "zh-Hant",
+    "tok_per_s": 204.4,
+    "mean_accept_len": null,
+    "per_pos": [],
+    "simp_vs_trad": [
+     0,
+     742
+    ]
+   },
+   {
+    "lang": "zh-Hans",
+    "tok_per_s": 213.7,
+    "mean_accept_len": null,
+    "per_pos": [],
+    "simp_vs_trad": [
+     902,
+     0
+    ]
+   },
+   {
+    "lang": "ja",
+    "tok_per_s": 212.2,
+    "mean_accept_len": null,
+    "per_pos": [],
+    "simp_vs_trad": [
+     71,
+     18
+    ]
+   },
+   {
+    "lang": "ko",
+    "tok_per_s": 216.2,
+    "mean_accept_len": null,
+    "per_pos": [],
+    "simp_vs_trad": [
+     2,
+     0
+    ]
+   },
+   {
+    "lang": "en",
+    "tok_per_s": 224.4,
+    "mean_accept_len": null,
+    "per_pos": [],
+    "simp_vs_trad": [
+     0,
+     0
+    ]
+   }
+  ],
+  "headB": [
+   {
+    "lang": "zh-Hant",
+    "tok_per_s": 189.6,
+    "mean_accept_len": 1.2273,
+    "per_pos": [
+     0.172,
+     0.037,
+     0.018
+    ],
+    "simp_vs_trad": [
+     0,
+     744
+    ]
+   },
+   {
+    "lang": "zh-Hans",
+    "tok_per_s": 231.5,
+    "mean_accept_len": 1.4012,
+    "per_pos": [
+     0.291,
+     0.079,
+     0.032
+    ],
+    "simp_vs_trad": [
+     890,
+     0
+    ]
+   },
+   {
+    "lang": "ja",
+    "tok_per_s": 284.3,
+    "mean_accept_len": 1.8505,
+    "per_pos": [
+     0.51,
+     0.236,
+     0.104
+    ],
+    "simp_vs_trad": [
+     69,
+     15
+    ]
+   },
+   {
+    "lang": "ko",
+    "tok_per_s": 287.0,
+    "mean_accept_len": 1.8638,
+    "per_pos": [
+     0.523,
+     0.239,
+     0.102
+    ],
+    "simp_vs_trad": [
+     2,
+     0
+    ]
+   },
+   {
+    "lang": "en",
+    "tok_per_s": 264.8,
+    "mean_accept_len": 1.5678,
+    "per_pos": [
+     0.393,
+     0.125,
+     0.049
+    ],
+    "simp_vs_trad": [
+     0,
+     0
+    ]
+   }
+  ],
+  "swap": [
+   {
+    "lang": "zh-Hant",
+    "tok_per_s": 195.1,
+    "mean_accept_len": 1.2322,
+    "per_pos": [
+     0.178,
+     0.036,
+     0.018
+    ],
+    "simp_vs_trad": [
+     0,
+     743
+    ]
+   },
+   {
+    "lang": "zh-Hans",
+    "tok_per_s": 232.1,
+    "mean_accept_len": 1.3974,
+    "per_pos": [
+     0.288,
+     0.078,
+     0.031
+    ],
+    "simp_vs_trad": [
+     901,
+     0
+    ]
+   },
+   {
+    "lang": "ja",
+    "tok_per_s": 288.0,
+    "mean_accept_len": 1.8566,
+    "per_pos": [
+     0.511,
+     0.241,
+     0.104
+    ],
+    "simp_vs_trad": [
+     74,
+     14
+    ]
+   },
+   {
+    "lang": "ko",
+    "tok_per_s": 295.4,
+    "mean_accept_len": 1.8721,
+    "per_pos": [
+     0.523,
+     0.245,
+     0.104
+    ],
+    "simp_vs_trad": [
+     2,
+     0
+    ]
+   },
+   {
+    "lang": "en",
+    "tok_per_s": 263.6,
+    "mean_accept_len": 1.5669,
+    "per_pos": [
+     0.392,
+     0.126,
+     0.049
+    ],
+    "simp_vs_trad": [
+     0,
+     0
+    ]
+   }
+  ],
+  "ft": [
+   {
+    "lang": "zh-Hant",
+    "tok_per_s": 192.0,
+    "mean_accept_len": 1.234,
+    "per_pos": [
+     0.177,
+     0.038,
+     0.019
+    ],
+    "simp_vs_trad": [
+     0,
+     738
+    ]
+   },
+   {
+    "lang": "zh-Hans",
+    "tok_per_s": 232.6,
+    "mean_accept_len": 1.4024,
+    "per_pos": [
+     0.29,
+     0.08,
+     0.033
+    ],
+    "simp_vs_trad": [
+     902,
+     0
+    ]
+   },
+   {
+    "lang": "ja",
+    "tok_per_s": 288.8,
+    "mean_accept_len": 1.8511,
+    "per_pos": [
+     0.514,
+     0.235,
+     0.102
+    ],
+    "simp_vs_trad": [
+     71,
+     19
+    ]
+   },
+   {
+    "lang": "ko",
+    "tok_per_s": 286.0,
+    "mean_accept_len": 1.8668,
+    "per_pos": [
+     0.523,
+     0.241,
+     0.102
+    ],
+    "simp_vs_trad": [
+     0,
+     0
+    ]
+   },
+   {
+    "lang": "en",
+    "tok_per_s": 262.8,
+    "mean_accept_len": 1.565,
+    "per_pos": [
+     0.393,
+     0.125,
+     0.047
+    ],
+    "simp_vs_trad": [
+     0,
+     0
+    ]
+   }
+  ],
+  "ft-lr1e-4": [
+   {
+    "lang": "zh-Hant",
+    "tok_per_s": 233.2,
+    "mean_accept_len": 1.4902,
+    "per_pos": [
+     0.338,
+     0.108,
+     0.044
+    ],
+    "simp_vs_trad": [
+     0,
+     763
+    ]
+   },
+   {
+    "lang": "zh-Hans",
+    "tok_per_s": 235.3,
+    "mean_accept_len": 1.4143,
+    "per_pos": [
+     0.298,
+     0.082,
+     0.034
+    ],
+    "simp_vs_trad": [
+     889,
+     0
+    ]
+   },
+   {
+    "lang": "ja",
+    "tok_per_s": 282.9,
+    "mean_accept_len": 1.8215,
+    "per_pos": [
+     0.503,
+     0.224,
+     0.095
+    ],
+    "simp_vs_trad": [
+     75,
+     15
+    ]
+   },
+   {
+    "lang": "ko",
+    "tok_per_s": 291.6,
+    "mean_accept_len": 1.8715,
+    "per_pos": [
+     0.519,
+     0.25,
+     0.103
+    ],
+    "simp_vs_trad": [
+     0,
+     0
+    ]
+   },
+   {
+    "lang": "en",
+    "tok_per_s": 264.0,
+    "mean_accept_len": 1.5716,
+    "per_pos": [
+     0.399,
+     0.125,
+     0.047
+    ],
+    "simp_vs_trad": [
+     0,
+     0
+    ]
+   }
+  ],
+  "ft-noswap-lr1e-4": [
+   {
+    "lang": "zh-Hant",
+    "tok_per_s": 223.6,
+    "mean_accept_len": 1.4147,
+    "per_pos": [
+     0.294,
+     0.086,
+     0.034
+    ],
+    "simp_vs_trad": [
+     0,
+     757
+    ]
+   },
+   {
+    "lang": "zh-Hans",
+    "tok_per_s": 234.1,
+    "mean_accept_len": 1.4123,
+    "per_pos": [
+     0.299,
+     0.08,
+     0.034
+    ],
+    "simp_vs_trad": [
+     880,
+     0
+    ]
+   },
+   {
+    "lang": "ja",
+    "tok_per_s": 283.9,
+    "mean_accept_len": 1.8255,
+    "per_pos": [
+     0.501,
+     0.228,
+     0.097
+    ],
+    "simp_vs_trad": [
+     79,
+     17
+    ]
+   },
+   {
+    "lang": "ko",
+    "tok_per_s": 288.3,
+    "mean_accept_len": 1.848,
+    "per_pos": [
+     0.509,
+     0.238,
+     0.101
+    ],
+    "simp_vs_trad": [
+     0,
+     0
+    ]
+   },
+   {
+    "lang": "en",
+    "tok_per_s": 264.6,
+    "mean_accept_len": 1.5748,
+    "per_pos": [
+     0.404,
+     0.124,
+     0.047
+    ],
+    "simp_vs_trad": [
+     0,
+     0
+    ]
+   }
+  ]
+ },
+ "training_ft-lr1e-4": {
+  "steps_per_epoch": 273,
+  "val_loss_epoch": [
+   5.702,
+   5.446,
+   5.442
+  ],
+  "val_full_acc_0": [
+   0.601,
+   0.613,
+   0.613
+  ],
+  "val_full_acc_1": [
+   0.373,
+   0.386,
+   0.386
+  ],
+  "val_full_acc_2": [
+   0.237,
+   0.248,
+   0.248
+  ]
+ },
+ "training_ft-noswap-lr1e-4": {
+  "steps_per_epoch": 273,
+  "val_loss_epoch": [
+   5.474,
+   5.275,
+   5.272
+  ],
+  "val_full_acc_0": [
+   0.609,
+   0.621,
+   0.621
+  ],
+  "val_full_acc_1": [
+   0.382,
+   0.394,
+   0.394
+  ],
+  "val_full_acc_2": [
+   0.245,
+   0.255,
+   0.256
+  ],
+  "note": "val numbers are over a different draft vocabulary, not directly comparable with the swap arms"
+ }
+}
