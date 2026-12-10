@@ -206,6 +206,8 @@ for d, declared in ((INIT, langs), (ft, [*langs, "zh-Hant"])):  # upstream specu
     (d / "config.json").write_text(json.dumps(c, indent=2))
 
 ARMS = {"none": None, "headB": HEAD_B, "swap": str(INIT), FT: str(ft)}
+# EXTRA_ARMS="name=path,...": already-trained heads benched on the same GPU, so their ratios compare with this run's
+ARMS.update(a.split("=", 1) for a in os.environ.get("EXTRA_ARMS", "").split(",") if a)
 BENCH_LANGS = os.environ.get("BENCH_LANGS", "zh-Hant,zh-Hans,ja,ko,en")
 for name, head in ARMS.items():
     if not stage(f"bench {name}", REPO / f"accept-zhhant-{name}-c16.json"):
@@ -217,7 +219,7 @@ for name, head in ARMS.items():
         sh(f"cd {REPO} && {PY} accept.py warmup-{name} 8", check=False, CONC="16", LANGS=BENCH_LANGS)
         sh(f"cd {REPO} && {PY} accept.py zhhant-{name}-c16 100", check=False, CONC="16", LANGS=BENCH_LANGS)
 
-res = {n: {r["lang"]: r for r in json.loads((REPO / f"accept-zhhant-{n}-c16.json").read_text())} for n in dict.fromkeys(["none", "headB", "swap", "ft", FT])
+res = {n: {r["lang"]: r for r in json.loads((REPO / f"accept-zhhant-{n}-c16.json").read_text())} for n in dict.fromkeys(["none", "headB", "swap", "ft", *ARMS])
        if (REPO / f"accept-zhhant-{n}-c16.json").exists()}
 print("\nSUMMARY speedup vs none (accept_len)")
 for lang in BENCH_LANGS.split(","):
