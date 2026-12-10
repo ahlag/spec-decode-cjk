@@ -20,14 +20,17 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-VENV = "/tmp/venv"
+VENV = os.environ.get("MIX_VENV", "/tmp/venv")
 SHA = "bc6b89ad68217d7efa9e9a59631aebc1a04464a5"
 ENV = {**os.environ, "HF_HOME": "/tmp/hf"}
 BASE = "http://127.0.0.1:8000"
 EAGLE3 = {"method": "eagle3", "model": "RedHatAI/Qwen3-8B-speculator.eagle3", "num_speculative_tokens": 3}
 LANGS = {"en": ("eng_Latn", "Write a short paragraph that continues the following text."),
          "ja": ("jpn_Jpan", "次の文章の続きを短い段落で書いてください。")}
-N, CONC, MAX_TOKENS = int(os.environ.get("N", "64")), 16, 256
+N, MAX_TOKENS = int(os.environ.get("N", "64")), 256
+# CONCS="16,4" KINDS=long OPT_OUT=0: the long-prompt check (does spec decode lose to preemption?)
+CONCS = [int(c) for c in os.environ.get("CONCS", "16").split(",")]
+KINDS, OPT_OUT = os.environ.get("KINDS", "short,long").split(","), os.environ.get("OPT_OUT", "1") == "1"
 
 
 def sh(cmd: str, check: bool = True) -> int:
@@ -42,7 +45,7 @@ def counters() -> dict[str, float]:
     text = urllib.request.urlopen(f"{BASE}/metrics", timeout=30).read().decode()
     out = {}
     for line in text.splitlines():
-        m = re.match(r"vllm:spec_decode_(num_drafts|num_draft_tokens|num_accepted_tokens)(?:_total)?(?:\{[^}]*\})? ([0-9.e+]+)$", line)
+        m = re.match(r"vllm:(?:spec_decode_)?(num_drafts|num_draft_tokens|num_accepted_tokens|num_preemptions)(?:_total)?(?:\{[^}]*\})? ([0-9.e+]+)$", line)
         if m:
             out[m[1]] = out.get(m[1], 0.0) + float(m[2])
     return out
@@ -70,14 +73,14 @@ def prompts(kind: str) -> list[tuple[str, str]]:
     return [j for pair in zip(jobs[:N], jobs[N:]) for j in pair]  # interleave en, ja
 
 
-def run(name: str, kind: str, off_langs: set[str]) -> dict:
+def run(name: str, kind: str, off_langs: set[str], conc: int = CONCS[0]) -> dict:
     jobs = [(lang, p, lang in off_langs) for lang, p in prompts(kind)]
     before, t0 = counters(), time.time()
-    with ThreadPoolExecutor(CONC) as ex:
+    with ThreadPoolExecutor(conc) as ex:
         res = list(ex.map(ask, jobs))
     secs = time.time() - t0
     d = {k: v - before.get(k, 0.0) for k, v in counters().items()}
-    row = {"mode": name, "kind": kind, "secs": round(secs, 1), "tok_per_s": round(sum(r["tok"] for r in res) / secs, 1),
+    row = {"mode": name, "kind": kind, "conc": conc, "preemptions": d.get("num_preemptions", 0), "secs": round(secs, 1), "tok_per_s": round(sum(r["tok"] for r in res) / secs, 1),
            "drafts": d.get("num_drafts", 0), "accept_len": round(1 + d.get("num_accepted_tokens", 0) / d["num_drafts"], 3) if d.get("num_drafts") else None}
     for lang in LANGS:
         rs = [r for r in res if r["lang"] == lang]
@@ -90,7 +93,7 @@ def serve(spec: dict | None) -> subprocess.Popen:
     flag = f"--speculative-config '{json.dumps(spec)}'" if spec else ""
     p = subprocess.Popen(
         f"{VENV}/bin/vllm serve Qwen/Qwen3-8B --port 8000 --served-model-name bench --dtype bfloat16 "
-        f"--max-model-len 4096 --max-num-seqs {CONC} --gpu-memory-utilization 0.92 --no-enable-prefix-caching "
+        f"--max-model-len 4096 --max-num-seqs {max(CONCS)} --gpu-memory-utilization 0.92 --no-enable-prefix-caching "
         f"--generation-config vllm {flag} > {HERE}/server-{'spec' if spec else 'none'}.log 2>&1",
         shell=True, env=ENV, start_new_session=True)
     for _ in range(180):
@@ -99,6 +102,7 @@ def serve(spec: dict | None) -> subprocess.Popen:
             break
         try:
             urllib.request.urlopen(f"{BASE}/health", timeout=5)
+            sh(f"grep -m2 -E 'KV cache size|Maximum concurrency' {HERE}/server-{'spec' if spec else 'none'}.log", check=False)
             return p
         except Exception:
             pass
@@ -114,12 +118,13 @@ sh(f"{VENV}/bin/python -c 'import vllm; print(vllm.__version__)'")
 sh(f"cd {site} && patch -p1 --forward < {HERE}/prs-core.patch && grep -c spec_decode_disabled vllm/v1/request.py vllm/v1/core/sched/*.py")
 
 rows = []
-for spec, modes in [(None, [("none", set())]), (EAGLE3, [("spec-all", set()), ("spec-ja-off", {"ja"})])]:
+for spec, modes in [(None, [("none", set())]), (EAGLE3, [("spec-all", set())] + [("spec-ja-off", {"ja"})] * OPT_OUT)]:
     server = serve(spec)
     run("warmup", "short", set())
-    for kind in ("short", "long"):
-        for name, off in modes:
-            rows.append(run(name, kind, off))
+    for kind in KINDS:
+        for conc in CONCS:
+            for name, off in modes:
+                rows.append(run(name, kind, off, conc))
     os.killpg(server.pid, signal.SIGTERM)
     time.sleep(30)
 (HERE / "results.json").write_text(json.dumps(rows, indent=1))
