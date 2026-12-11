@@ -1,0 +1,90 @@
+
+$ mkdir -p /content/spec-decode-cjk/kaggle/flores && cd /content/spec-decode-cjk/kaggle/flores && curl -sLO https://dl.fbaipublicfiles.com/nllb/flores200_dataset.tar.gz && tar -xzf flores200_dataset.tar.gz
+
+$ pip install -q uv && uv venv /tmp/venv-mix --python 3.12 -q && uv pip install -q --python /tmp/venv-mix/bin/python "vllm==0.35.0rc1.dev466+gbc6b89ad6" --prerelease=allow --extra-index-url https://wheels.vllm.ai/bc6b89ad68217d7efa9e9a59631aebc1a04464a5 --torch-backend=auto
+
+$ /tmp/venv-mix/bin/python -c 'import vllm; print(vllm.__version__)'
+0.35.0rc1.dev466+gbc6b89ad6
+
+$ cd /tmp/venv-mix/lib/python3.12/site-packages && patch -p1 --forward < /content/spec-decode-cjk/kaggle/prs-core.patch && grep -c spec_decode_disabled vllm/v1/request.py vllm/v1/core/sched/*.py
+patching file vllm/v1/core/sched/async_scheduler.py
+patching file vllm/v1/core/sched/scheduler.py
+patching file vllm/v1/request.py
+vllm/v1/request.py:1
+vllm/v1/core/sched/__init__.py:0
+vllm/v1/core/sched/async_scheduler.py:1
+vllm/v1/core/sched/diffusion_scheduler.py:0
+vllm/v1/core/sched/dp_prefill_hold.py:0
+vllm/v1/core/sched/interface.py:0
+vllm/v1/core/sched/output.py:0
+vllm/v1/core/sched/pp_utils.py:0
+vllm/v1/core/sched/prefill_utils.py:0
+vllm/v1/core/sched/prefix_lm_scheduler.py:0
+vllm/v1/core/sched/request_queue.py:0
+vllm/v1/core/sched/scheduler.py:2
+vllm/v1/core/sched/utils.py:0
+
+$ grep -m2 -E 'KV cache size|Maximum concurrency' /content/spec-decode-cjk/kaggle/server-none.log
+(EngineCore pid=1318) INFO 12-11 01:42:04 [kv_cache_utils.py:1218] GPU KV cache size: 26,624 tokens, Maximum concurrency for 4,096 tokens per request: 6.50x
+ROW {"mode": "warmup", "kind": "short", "conc": 16, "preemptions": 0.0, "secs": 136.0, "tok_per_s": 240.9, "drafts": 0, "accept_len": null, "en_req_tok_per_s": 15.06, "ja_req_tok_per_s": 15.06}
+ROW {"mode": "none", "kind": "long", "conc": 16, "preemptions": 0.0, "secs": 191.7, "tok_per_s": 171.0, "drafts": 0, "accept_len": null, "en_req_tok_per_s": 10.71, "ja_req_tok_per_s": 10.73}
+ROW {"mode": "none", "kind": "long", "conc": 4, "preemptions": 0.0, "secs": 577.5, "tok_per_s": 56.7, "drafts": 0, "accept_len": null, "en_req_tok_per_s": 14.19, "ja_req_tok_per_s": 14.19}
+
+$ grep -m2 -E 'KV cache size|Maximum concurrency' /content/spec-decode-cjk/kaggle/server-spec.log
+(EngineCore pid=6297) INFO 12-11 02:00:24 [kv_cache_utils.py:1218] GPU KV cache size: 9,728 tokens, Maximum concurrency for 4,096 tokens per request: 2.38x
+ROW {"mode": "warmup", "kind": "short", "conc": 16, "preemptions": 0.0, "secs": 114.8, "tok_per_s": 285.4, "drafts": 19683.0, "accept_len": 1.664, "en_req_tok_per_s": 34.34, "ja_req_tok_per_s": 13.71}
+ROW {"mode": "spec-all", "kind": "long", "conc": 16, "preemptions": 39.0, "secs": 312.9, "tok_per_s": 104.7, "drafts": 20682.0, "accept_len": 1.582, "en_req_tok_per_s": 9.14, "ja_req_tok_per_s": 6.05}
+ROW {"mode": "spec-all", "kind": "long", "conc": 4, "preemptions": 0.0, "secs": 455.3, "tok_per_s": 72.0, "drafts": 20764.0, "accept_len": 1.577, "en_req_tok_per_s": 31.6, "ja_req_tok_per_s": 13.01}
+RESULTS [{"mode": "none", "kind": "long", "conc": 16, "preemptions": 0.0, "secs": 191.7, "tok_per_s": 171.0, "drafts": 0, "accept_len": null, "en_req_tok_per_s": 10.71, "ja_req_tok_per_s": 10.73}, {"mode": "none", "kind": "long", "conc": 4, "preemptions": 0.0, "secs": 577.5, "tok_per_s": 56.7, "drafts": 0, "accept_len": null, "en_req_tok_per_s": 14.19, "ja_req_tok_per_s": 14.19}, {"mode": "spec-all", "kind": "long", "conc": 16, "preemptions": 39.0, "secs": 312.9, "tok_per_s": 104.7, "drafts": 20682.0, "accept_len": 1.582, "en_req_tok_per_s": 9.14, "ja_req_tok_per_s": 6.05}, {"mode": "spec-all", "kind": "long", "conc": 4, "preemptions": 0.0, "secs": 455.3, "tok_per_s": 72.0, "drafts": 20764.0, "accept_len": 1.577, "en_req_tok_per_s": 31.6, "ja_req_tok_per_s": 13.01}]
+EXIT 0
+===RESULTS
+[
+ {
+  "mode": "none",
+  "kind": "long",
+  "conc": 16,
+  "preemptions": 0.0,
+  "secs": 191.7,
+  "tok_per_s": 171.0,
+  "drafts": 0,
+  "accept_len": null,
+  "en_req_tok_per_s": 10.71,
+  "ja_req_tok_per_s": 10.73
+ },
+ {
+  "mode": "none",
+  "kind": "long",
+  "conc": 4,
+  "preemptions": 0.0,
+  "secs": 577.5,
+  "tok_per_s": 56.7,
+  "drafts": 0,
+  "accept_len": null,
+  "en_req_tok_per_s": 14.19,
+  "ja_req_tok_per_s": 14.19
+ },
+ {
+  "mode": "spec-all",
+  "kind": "long",
+  "conc": 16,
+  "preemptions": 39.0,
+  "secs": 312.9,
+  "tok_per_s": 104.7,
+  "drafts": 20682.0,
+  "accept_len": 1.582,
+  "en_req_tok_per_s": 9.14,
+  "ja_req_tok_per_s": 6.05
+ },
+ {
+  "mode": "spec-all",
+  "kind": "long",
+  "conc": 4,
+  "preemptions": 0.0,
+  "secs": 455.3,
+  "tok_per_s": 72.0,
+  "drafts": 20764.0,
+  "accept_len": 1.577,
+  "en_req_tok_per_s": 31.6,
+  "ja_req_tok_per_s": 13.01
+ }
+]
