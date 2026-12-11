@@ -1,0 +1,64 @@
+[colab] Creating session 'kvbudget'...
+[colab] Session READY (kvbudget). Executing kaggle/kv_budget.py...
+ 
+ 
+
+=== eagle3-shared warm compile cache
+(EngineCore pid=1263) DEBUG 12-11 08:41:12 [v1/worker/gpu_worker.py:577] worker init memory snapshot: torch_peak=0.01GiB, torch_allocated=0.01GiB, free_memory=21.78GiB, total_memory=22.03GiB, cuda_memory=0.25GiB, torch_memory=0.02GiB, non_torch_memory=0.23GiB, timestamp=1796978472.2951565, auto_measure=True
+(EngineCore pid=1263) DEBUG 12-11 08:41:12 [v1/worker/gpu_worker.py:578] worker requested memory: 20.27GiB
+KVBUDGET skipped draft embed_tokens.weight
+KVBUDGET draft embed is target embed: True old draft embedding still alive: True allocated GiB: 17.2
+KVBUDGET old embedding module alive: True
+KVBUDGET  tuple len=2
+KVBUDGET    list len=2
+KVBUDGET      list len=3
+KVBUDGET        list len=2
+KVBUDGET          list len=2
+KVBUDGET            list len=2
+KVBUDGET              list len=2
+KVBUDGET                list len=2
+KVBUDGET                list len=2
+KVBUDGET              list len=2
+KVBUDGET                builtins.list_iterator
+KVBUDGET            list len=2
+KVBUDGET              builtins.list_iterator
+KVBUDGET          list len=2
+KVBUDGET            builtins.list_iterator
+KVBUDGET        list len=2
+KVBUDGET          builtins.list_iterator
+KVBUDGET      list len=3
+KVBUDGET        builtins.list_iterator
+KVBUDGET    list len=2
+KVBUDGET      builtins.list_iterator
+KVBUDGET    list len=22
+KVBUDGET      dict keys=['_ckpt_modules']
+KVBUDGET        vllm.model_executor.models.llama_eagle3.Eagle3LlamaForCausalLM
+KVBUDGET          closure cell
+KVBUDGET            tuple len=2
+KVBUDGET              function vllm.model_executor.model_loader.reload.direct.track_loaded_params.<locals>.tracked
+KVBUDGET          builtins.method
+KVBUDGET            closure cell
+KVBUDGET          tuple len=2
+KVBUDGET  builtins.method
+KVBUDGET    dict keys=['weight_loader']
+KVBUDGET      torch.nn.parameter.Parameter
+KVBUDGET        dict keys=['weight']
+KVBUDGET          dict keys=['_parameters']
+KVBUDGET            vllm.model_executor.layers.vocab_parallel_embedding.VocabParallelEmbedding
+(EngineCore pid=1263) INFO 12-11 08:42:22 [v1/worker/gpu/model_runner.py:464] Model loading took 17.17 GiB memory and 70.180208 seconds
+(EngineCore pid=1263) DEBUG 12-11 08:43:40 [v1/worker/gpu_worker.py:826] Initial free memory: 21.78 GiB; Requested memory: 0.920000 (util), 20.27 GiB
+(EngineCore pid=1263) DEBUG 12-11 08:43:40 [v1/worker/gpu_worker.py:832] Free memory after profiling: 4.55 GiB (total), 3.04 GiB (within requested)
+(EngineCore pid=1263) DEBUG 12-11 08:43:40 [v1/worker/gpu_worker.py:837] Memory profiling takes 77.67 seconds. Total non KV cache memory: 18.56GiB; torch peak memory increase: 1.33GiB; total consumed (from mem_get_info): 17.23GiB; weights memory: 17.17GiB.
+(EngineCore pid=1263) INFO 12-11 08:43:40 [v1/worker/gpu_worker.py:838] Available KV cache memory: 1.72 GiB
+(EngineCore pid=1263) INFO 12-11 08:43:54 [v1/core/kv_cache_utils.py:1218] GPU KV cache size: 9,728 tokens, Maximum concurrency for 4,096 tokens per request: 2.38x
+memory.used [MiB], memory.total [MiB]
+19612 MiB, 23034 MiB
+ 
+ROW NORM RATIO quantiles 0/1/50/99/100%: [0.8757, 0.8767, 0.8769, 0.877, 0.8785] rows with cosine < 0.999: 0
+EMBED torch.Size([151936, 4096]) torch.bfloat16 equal: False max abs diff: 0.1171875 rows that differ: 151936 of 151936 mean row cosine: 0.9999980330467224 norm ratio draft/target: 0.8657359480857849
+LM_HEAD torch.Size([32000, 4096]) equal to target rows: False mean row cosine: 0.0032843344379216433
+ 
+[colab] Stopping session 'kvbudget'...
+[colab] Session terminated.
+exit 0 after 1 tries
+[colab] No active sessions found on server.

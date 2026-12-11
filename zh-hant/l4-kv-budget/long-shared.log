@@ -1,0 +1,108 @@
+[colab] Creating session 'run-6219b9'...
+[colab] Session READY (run-6219b9). Executing /private/tmp/claude-501/s/379047615413/scratchpad/kv_long.py...
+ 
+VLLM 0.35.0rc1.dev827+g6a1ff7bdb
+ 
+ 
+ 
+
+=== none cold compile cache
+(EngineCore pid=1700) DEBUG 12-11 10:02:53 [v1/worker/gpu_worker.py:589] worker init memory snapshot: torch_peak=0.01GiB, torch_allocated=0.01GiB, free_memory=21.76GiB, total_memory=22.03GiB, cuda_memory=0.27GiB, torch_memory=0.02GiB, non_torch_memory=0.25GiB, timestamp=1796983373.590715, auto_measure=True
+(EngineCore pid=1700) DEBUG 12-11 10:02:53 [v1/worker/gpu_worker.py:590] worker requested memory: 20.27GiB
+(EngineCore pid=1700) INFO 12-11 10:03:55 [v1/worker/gpu/model_runner.py:465] Model loading took 15.27 GiB memory and 62.070439 seconds
+(EngineCore pid=1700) DEBUG 12-11 10:05:04 [v1/worker/gpu_worker.py:866] Initial free memory: 21.76 GiB; Requested memory: 0.920000 (util), 20.27 GiB
+(EngineCore pid=1700) DEBUG 12-11 10:05:04 [v1/worker/gpu_worker.py:872] Free memory after profiling: 6.49 GiB (total), 5.0 GiB (within requested)
+(EngineCore pid=1700) DEBUG 12-11 10:05:04 [v1/worker/gpu_worker.py:877] Memory profiling takes 68.35 seconds. Total non KV cache memory: 15.46GiB; torch peak memory increase: 0.19GiB; total consumed (from mem_get_info): 15.27GiB; weights memory: 15.27GiB.
+(EngineCore pid=1700) INFO 12-11 10:05:04 [v1/worker/gpu_worker.py:878] Available KV cache memory: 4.81 GiB
+(EngineCore pid=1700) INFO 12-11 10:05:12 [v1/core/kv_cache_utils.py:1218] GPU KV cache size: 31,232 tokens, Maximum concurrency for 4,096 tokens per request: 7.62x
+memory.used [MiB], memory.total [MiB]
+20416 MiB, 23034 MiB
+ 
+ACCEPT eng_Latn tok/s 123.4 accept_len None
+ACCEPT jpn_Jpan tok/s 122.6 accept_len None
+LONG conc 16 tok/s 171.6 preemptions 0.0 accept_len None
+ 
+
+=== eagle3 cold compile cache
+(EngineCore pid=4023) DEBUG 12-11 10:10:56 [v1/worker/gpu_worker.py:589] worker init memory snapshot: torch_peak=0.01GiB, torch_allocated=0.01GiB, free_memory=21.76GiB, total_memory=22.03GiB, cuda_memory=0.27GiB, torch_memory=0.02GiB, non_torch_memory=0.25GiB, timestamp=1796983856.3302972, auto_measure=True
+(EngineCore pid=4023) DEBUG 12-11 10:10:56 [v1/worker/gpu_worker.py:590] worker requested memory: 20.27GiB
+KVBUDGET draft embed is target embed: False old draft embedding still alive: True allocated GiB: 17.2
+KVBUDGET old embedding module alive: True
+KVBUDGET  dict keys=['embed_tokens']
+KVBUDGET    list len=2
+KVBUDGET      list len=3
+KVBUDGET        list len=2
+KVBUDGET          list len=2
+KVBUDGET            list len=2
+KVBUDGET              list len=2
+KVBUDGET                list len=2
+KVBUDGET                list len=2
+KVBUDGET              list len=2
+KVBUDGET                builtins.list_iterator
+KVBUDGET            list len=2
+KVBUDGET              builtins.list_iterator
+KVBUDGET          list len=2
+KVBUDGET            builtins.list_iterator
+KVBUDGET        list len=2
+KVBUDGET          builtins.list_iterator
+KVBUDGET      list len=3
+KVBUDGET        builtins.list_iterator
+KVBUDGET    list len=2
+KVBUDGET      builtins.list_iterator
+KVBUDGET    dict keys=['_modules']
+KVBUDGET      vllm.model_executor.models.llama_eagle3.LlamaModel
+KVBUDGET        builtins.method
+KVBUDGET        dict keys=['model']
+KVBUDGET          dict keys=['_modules']
+KVBUDGET            vllm.model_executor.models.llama_eagle3.Eagle3LlamaForCausalLM
+KVBUDGET              closure cell
+KVBUDGET                tuple len=2
+KVBUDGET              builtins.method
+KVBUDGET                closure cell
+KVBUDGET        builtins.method
+KVBUDGET          dict keys=['__wrapped__', '_torchdynamo_inline', '_torchdynamo_orig_callable']
+KVBUDGET            function vllm.model_executor.models.llama_eagle3.LlamaModel.forward
+KVBUDGET          closure cell
+KVBUDGET            tuple len=5
+KVBUDGET            tuple len=2
+KVBUDGET              function torch._dynamo.eval_frame._TorchDynamoContext.__call__.<locals>.aot_compile
+KVBUDGET  builtins.method
+KVBUDGET    dict keys=['weight_loader']
+KVBUDGET      torch.nn.parameter.Parameter
+KVBUDGET        dict keys=['weight']
+KVBUDGET          dict keys=['_parameters']
+KVBUDGET            vllm.model_executor.layers.vocab_parallel_embedding.VocabParallelEmbedding
+(EngineCore pid=4023) INFO 12-11 10:11:18 [v1/worker/gpu/model_runner.py:465] Model loading took 17.17 GiB memory and 21.644750 seconds
+(EngineCore pid=4023) DEBUG 12-11 10:12:32 [v1/worker/gpu_worker.py:866] Initial free memory: 21.76 GiB; Requested memory: 0.920000 (util), 20.27 GiB
+(EngineCore pid=4023) DEBUG 12-11 10:12:32 [v1/worker/gpu_worker.py:872] Free memory after profiling: 4.55 GiB (total), 3.06 GiB (within requested)
+(EngineCore pid=4023) DEBUG 12-11 10:12:32 [v1/worker/gpu_worker.py:877] Memory profiling takes 74.91 seconds. Total non KV cache memory: 17.47GiB; torch peak memory increase: 0.27GiB; total consumed (from mem_get_info): 17.21GiB; weights memory: 17.17GiB.
+(EngineCore pid=4023) INFO 12-11 10:12:32 [v1/worker/gpu_worker.py:878] Available KV cache memory: 2.8 GiB
+(EngineCore pid=4023) INFO 12-11 10:12:45 [v1/core/kv_cache_utils.py:1218] GPU KV cache size: 15,360 tokens, Maximum concurrency for 4,096 tokens per request: 3.75x
+memory.used [MiB], memory.total [MiB]
+20426 MiB, 23034 MiB
+ 
+ACCEPT eng_Latn tok/s 217.1 accept_len 2.474
+ACCEPT jpn_Jpan tok/s 107.2 accept_len 1.121
+LONG conc 16 tok/s 146.7 preemptions 31.0 accept_len 1.577
+ 
+
+=== eagle3-shared cold compile cache
+(EngineCore pid=6196) DEBUG 12-11 10:18:36 [v1/worker/gpu_worker.py:589] worker init memory snapshot: torch_peak=0.01GiB, torch_allocated=0.01GiB, free_memory=21.76GiB, total_memory=22.03GiB, cuda_memory=0.27GiB, torch_memory=0.02GiB, non_torch_memory=0.25GiB, timestamp=1796984316.558288, auto_measure=True
+(EngineCore pid=6196) DEBUG 12-11 10:18:36 [v1/worker/gpu_worker.py:590] worker requested memory: 20.27GiB
+KVBUDGET skipped draft embed_tokens.weight
+KVBUDGET draft embed is target embed: True old draft embedding still alive: False allocated GiB: 16.04
+KVBUDGET old embedding module alive: False
+(EngineCore pid=6196) INFO 12-11 10:18:44 [v1/worker/gpu/model_runner.py:465] Model loading took 16.01 GiB memory and 8.321377 seconds
+(EngineCore pid=6196) DEBUG 12-11 10:20:01 [v1/worker/gpu_worker.py:866] Initial free memory: 21.76 GiB; Requested memory: 0.920000 (util), 20.27 GiB
+(EngineCore pid=6196) DEBUG 12-11 10:20:01 [v1/worker/gpu_worker.py:872] Free memory after profiling: 5.71 GiB (total), 4.22 GiB (within requested)
+(EngineCore pid=6196) DEBUG 12-11 10:20:01 [v1/worker/gpu_worker.py:877] Memory profiling takes 76.26 seconds. Total non KV cache memory: 16.31GiB; torch peak memory increase: 0.27GiB; total consumed (from mem_get_info): 16.05GiB; weights memory: 16.01GiB.
+(EngineCore pid=6196) INFO 12-11 10:20:01 [v1/worker/gpu_worker.py:878] Available KV cache memory: 3.96 GiB
+(EngineCore pid=6196) INFO 12-11 10:20:13 [v1/core/kv_cache_utils.py:1218] GPU KV cache size: 23,552 tokens, Maximum concurrency for 4,096 tokens per request: 5.75x
+memory.used [MiB], memory.total [MiB]
+20422 MiB, 23034 MiB
+ 
+ACCEPT eng_Latn tok/s 219.7 accept_len 2.515
+ACCEPT jpn_Jpan tok/s 106.8 accept_len 1.12
+LONG conc 16 tok/s 185.0 preemptions 0.0 accept_len 1.576
+[colab] Stopping session 'run-6219b9'...
+[colab] Session terminated.
