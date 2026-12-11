@@ -1,0 +1,15 @@
+# zh-Hant head B extension, lr 3e-4, 200 replay prompts per language (12-09 zh-Hant rows unchanged; 3,416 prompts, zh-Hant 1,416)
+# Colab A100-SXM4-40GB, 2026-12-10, spec-decode-cjk fa4bd8f (replay_prompts.py) + zh_hant_run.py; vLLM 0.34.0, K=3, 16 clients, 100 FLORES prompts/lang, greedy, 128 tokens
+# Training: 3 epochs, cosine, 4% warmup; final val loss_epoch 4.533 (val split = last 10% of this run's data, not comparable to 12-09's 5.162)
+# Long-prompt check SKIPPED (not an L4). Speedups are A100 numbers: not comparable to the L4 tables; acceptance length is.
+SUMMARY speedup vs none (accept_len)
+zh-Hant   headB 1.05x (1.23)  swap 1.05x (1.23)  ft-lr3e-4 1.35x (1.58)
+zh-Hans   headB 1.20x (1.40)  swap 1.22x (1.40)  ft-lr3e-4 1.24x (1.44)
+ja        headB 1.47x (1.85)  swap 1.47x (1.85)  ft-lr3e-4 1.37x (1.74)
+ko        headB 1.40x (1.87)  swap 1.38x (1.87)  ft-lr3e-4 1.34x (1.74)
+en        headB 1.30x (1.57)  swap 1.30x (1.56)  ft-lr3e-4 1.26x (1.51)
+# arm: lang tok_per_s mean_accept_len [per-position acceptance]
+none: zh-Hant 897.6 - []; zh-Hans 946.0 - []; ja 906.0 - []; ko 984.5 - []; en 995.9 - []
+headB: zh-Hant 946.1 1.229 [0.173,0.036,0.019]; zh-Hans 1138.3 1.404 [0.293,0.080,0.031]; ja 1331.4 1.854 [0.513,0.237,0.104]; ko 1378.6 1.867 [0.521,0.243,0.103]; en 1297.0 1.575 [0.399,0.125,0.050]
+swap: zh-Hant 940.9 1.228 [0.173,0.037,0.019]; zh-Hans 1156.5 1.404 [0.293,0.079,0.033]; ja 1332.7 1.847 [0.510,0.235,0.103]; ko 1358.2 1.873 [0.526,0.241,0.106]; en 1292.5 1.564 [0.391,0.125,0.048]
+ft-lr3e-4-replay200: zh-Hant 1214.4 1.583 [0.389,0.138,0.056]; zh-Hans 1169.9 1.444 [0.313,0.091,0.039]; ja 1239.8 1.738 [0.467,0.190,0.081]; ko 1318.7 1.739 [0.460,0.199,0.079]; en 1254.4 1.513 [0.367,0.109,0.037]
