@@ -11,6 +11,7 @@ vocabulary, fine-tune on a small amount of data. Stages, each skipped if its out
   train    3 epochs from init at lr 1e-5 = "ft"
   bench    accept.py at 16 clients: none / head B / swap / ft
 
+    LR=1e-4 ANSWERS=3 python zh_hant_run.py   # 3 answers per prompt x 1 epoch, vs 1 answer x 3 epochs
     python zh_hant_run.py      # run from a checkout of ahlag/spec-decode-cjk, in /content
 """
 
@@ -24,7 +25,12 @@ import urllib.request
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent  # spec-decode-cjk checkout: accept.py, zh-hant/*.npy
-ROOT, VENV, SPEC = Path(os.environ.get("ZH_ROOT", "/content/zh")), os.environ.get("ZH_VENV", "/tmp/venv"), "/content/speculators"
+# ANSWERS=3: sample 3 answers per prompt and train 1 epoch, i.e. the same number of passes as 1 answer x 3 epochs.
+# Own ROOT, because the stages skip when their output exists. Hidden states are ~3x larger (~100 GiB).
+ANSWERS = int(os.environ.get("ANSWERS", "1"))
+EPOCHS = int(os.environ.get("EPOCHS", "3" if ANSWERS == 1 else "1"))
+TAG = "" if ANSWERS == 1 else f"-ans{ANSWERS}-ep{EPOCHS}"
+ROOT, VENV, SPEC = Path(os.environ.get("ZH_ROOT", f"/content/zh{TAG}")), os.environ.get("ZH_VENV", "/tmp/venv"), "/content/speculators"
 SPEC_SHA = "6dca1b351bd08ee0aba220cc4d40eb477af4ff6d"
 MODEL, HEAD_B = "Qwen/Qwen3-8B", "samal92/Qwen3-8B-eagle3-multilingual-language-vocab"
 N_HANT, N_REPLAY = int(os.environ.get("N_HANT", "1500")), int(os.environ.get("N_REPLAY", "50"))
@@ -38,6 +44,7 @@ PREP, HS, INIT, CKPT = ROOT / "prep", ROOT / "prep/hidden_states", ROOT / "init"
 if os.environ.get("NOSWAP") == "1":  # control arm: same fine-tune on head B's own vocabulary (run after the default arms)
     FT, INIT, CKPT = f"ft-noswap-lr{LR}", ROOT / "init-noswap", ROOT / f"ckpt-noswap-{LR}"
     D2T, T2D = ROOT / "b-d2t.npy", ROOT / "b-t2d.npy"
+FT += TAG
 SERVE = (f"--port 8000 --dtype bfloat16 --max-model-len 4096 --gpu-memory-utilization 0.90")
 
 
@@ -127,7 +134,8 @@ by["en"] = [r["instruction"] + (f"\\nContext:{{r['context']}}" if r["context"] e
 rng, rows = random.Random(20261208), []
 for tag, texts in by.items():
     for i, x in enumerate(rng.sample(texts, {N_HANT} if tag == "zh-Hant" else {N_REPLAY})):
-        rows.append({{"id": f"{{tag}}-{{i}}", "messages": [{{"role": "user", "content": x}}]}})
+        for k in range({ANSWERS}):  # same prompts in every arm; each copy gets its own sampled answer
+            rows.append({{"id": f"{{tag}}-{{i}}" + (f"-a{{k}}" if k else ""), "messages": [{{"role": "user", "content": x}}]}})
 rng.shuffle(rows)
 open("{ROOT}/prompts.jsonl", "w").write("\\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\\n")
 print("prompts:", len(rows), {{k: len(v) for k, v in by.items()}})
@@ -148,6 +156,7 @@ def simplified(r):  # a zh-Hant prompt answered in Simplified teaches the wrong 
 keep = [r for r in rows if not simplified(r)]
 open("{ROOT}/regen.jsonl", "w").write("\\n".join(json.dumps(r, ensure_ascii=False) for r in keep) + "\\n")
 ntok = sum(len(r["input_ids"]) for r in keep)
+print(f"REGEN distinct rows {{len({{tuple(r['input_ids']) for r in keep}})}} / {{len(keep)}}")
 print(f"REGEN rows {{len(rows)}}, dropped as Simplified {{len(rows) - len(keep)}}, kept tokens {{ntok}}, hidden states ~{{ntok * 32 / 2**20:.0f}} GiB")
 ''')
 
@@ -193,7 +202,7 @@ if stage(f"train {FT}", TRAINED):
     sh(f"{PY} -m speculators.train --verifier-name-or-path {MODEL} --from-pretrained {INIT} --data-path {PREP} "
        f"--hidden-states-path {HS} --on-missing raise --save-path {CKPT} --no-resume-from-checkpoint "
        f"--draft-vocab-size 32000 --d2t-path {D2T} --t2d-path {T2D} "
-       f"--epochs 3 --lr {LR} --scheduler-type cosine --scheduler-warmup-ratio 0.04 --total-seq-len 4096 --num-workers 4 "
+       f"--epochs {EPOCHS} --lr {LR} --scheduler-type cosine --scheduler-warmup-ratio 0.04 --total-seq-len 4096 --num-workers 4 "
        f"2>&1 | tee {ROOT}/train-{FT}.log | grep -v -E '^\\s*$' | tail -60")
     sh(f"find {CKPT} -name config.json | xargs ls -la; touch {TRAINED}")
 
